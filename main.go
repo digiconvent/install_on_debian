@@ -6,17 +6,17 @@ import (
 	user "github.com/digiconvent/install_on_debian/user"
 )
 
-type Binary struct {
+type debianBinary struct {
 	name string
 }
 
-func NewBinary(name string) *Binary {
-	return &Binary{
+func NewBinary(name string) Installer {
+	return &debianBinary{
 		name: name,
 	}
 }
 
-func (b *Binary) Install() (systemctl.StartedService, error) {
+func (b *debianBinary) Install() (systemctl.StartedService, error) {
 	u, err := user.CreateOrGetUser(b.name)
 	if err != nil {
 		return nil, err
@@ -54,7 +54,7 @@ func (b *Binary) Install() (systemctl.StartedService, error) {
 	return startedService, nil
 }
 
-func (b *Binary) Uninstall() error {
+func (b *debianBinary) Uninstall() error {
 	sysCtl, err := systemctl.Get(b.name)
 	if err != nil {
 		return err
@@ -77,7 +77,7 @@ func (b *Binary) Uninstall() error {
 	return nil
 }
 
-func (b *Binary) IsInstalled() bool {
+func (b *debianBinary) IsInstalled() bool {
 	c, err := systemctl.Get(b.name)
 	if err != nil {
 		return false
@@ -85,7 +85,7 @@ func (b *Binary) IsInstalled() bool {
 	return c.IsInstalled()
 }
 
-func (b *Binary) IsRunning() (bool, error) {
+func (b *debianBinary) IsRunning() (bool, error) {
 	c, err := systemctl.Get(b.name)
 
 	if err != nil {
